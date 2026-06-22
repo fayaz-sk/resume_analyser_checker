@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Resume Analyzer — Fayaz</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- Particle canvas background -->
+<canvas id="particles"></canvas>
+
+<!-- Animated grid overlay -->
+<div class="grid-overlay"></div>
+
+<div class="app-wrapper">
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="logo">
+      <span class="logo-icon">⬡</span>
+      <span class="logo-text">ResumeAI <span class="logo-accent">Pro</span></span>
+    </div>
+    <div class="header-badge">Powered by Claude AI</div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="hero">
+    <div class="hero-eyebrow">ATS Intelligence Engine</div>
+    <h1 class="hero-title">
+      Make Recruiters <span class="gradient-text">Stop Scrolling.</span>
+    </h1>
+    <p class="hero-sub">Paste your resume. Get a brutally honest AI analysis with an ATS score, missing skills, impact improvements, and interview-ready suggestions — in seconds.</p>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num">8+</span><span class="stat-label">Analysis Dimensions</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><span class="stat-num">AI</span><span class="stat-label">Powered Feedback</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><span class="stat-num">Real</span><span class="stat-label">Recruiter Insights</span></div>
+    </div>
+  </section>
+
+  <!-- MAIN TOOL -->
+  <main class="tool-section">
+
+    <!-- LEFT: Input Panel -->
+    <div class="panel input-panel">
+      <div class="panel-header">
+        <span class="panel-icon">📄</span>
+        <div>
+          <div class="panel-title">Your Resume</div>
+          <div class="panel-sub">Paste full text — include experience, skills, projects</div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Job Role Target <span class="required">*</span></label>
+        <input id="jobRole" class="field-input" type="text" placeholder="e.g. Machine Learning Engineer, Full Stack Developer" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Resume Text <span class="required">*</span></label>
+        <textarea id="resumeInput" class="field-textarea" placeholder="Paste your complete resume here...&#10;&#10;Include:&#10;• Work Experience&#10;• Skills &amp; Technologies&#10;• Projects&#10;• Education&#10;• Achievements"></textarea>
+        <div class="char-count"><span id="charCount">0</span> characters</div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Job Description <span class="optional">(optional — boosts accuracy)</span></label>
+        <textarea id="jdInput" class="field-textarea jd-textarea" placeholder="Paste the job description to get role-specific keyword matching and tailored suggestions..."></textarea>
+      </div>
+
+      <button id="analyzeBtn" onclick="analyzeResume()" class="analyze-btn">
+        <span class="btn-icon">⚡</span>
+        <span class="btn-text">Analyze My Resume</span>
+        <span class="btn-arrow">→</span>
+      </button>
+
+      <div class="tips-box">
+        <div class="tips-title">💡 Pro Tips for Higher Scores</div>
+        <ul class="tips-list">
+          <li>Use <strong>quantified achievements</strong> (e.g. "Improved accuracy by 23%")</li>
+          <li>Include <strong>action verbs</strong> like built, developed, deployed, optimized</li>
+          <li>List <strong>tools and technologies</strong> explicitly in a Skills section</li>
+          <li>Add <strong>project links</strong> and GitHub to stand out</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- RIGHT: Results Panel -->
+    <div class="panel results-panel" id="resultsPanel">
+
+      <!-- Empty state -->
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">🔍</div>
+        <div class="empty-title">Your analysis will appear here</div>
+        <div class="empty-sub">Fill in your resume on the left and click Analyze</div>
+        <div class="empty-features">
+          <div class="ef-item"><span>✓</span> ATS Score</div>
+          <div class="ef-item"><span>✓</span> Missing Keywords</div>
+          <div class="ef-item"><span>✓</span> Impact Improvements</div>
+          <div class="ef-item"><span>✓</span> Interview Red Flags</div>
+          <div class="ef-item"><span>✓</span> Section-by-Section Feedback</div>
+          <div class="ef-item"><span>✓</span> Recruiter View Score</div>
+        </div>
+      </div>
+
+      <!-- Loading state -->
+      <div class="loading-state" id="loadingState" style="display:none">
+        <div class="scanner">
+          <div class="scanner-beam"></div>
+          <div class="scanner-label">Scanning Resume...</div>
+        </div>
+        <div class="loading-steps">
+          <div class="ls-item active" id="ls1">⬡ Extracting keywords &amp; structure</div>
+          <div class="ls-item" id="ls2">⬡ Running ATS compatibility check</div>
+          <div class="ls-item" id="ls3">⬡ Analyzing impact &amp; tone</div>
+          <div class="ls-item" id="ls4">⬡ Generating interview insights</div>
+          <div class="ls-item" id="ls5">⬡ Compiling final report</div>
+        </div>
+      </div>
+
+      <!-- Results state -->
+      <div class="results-content" id="resultsContent" style="display:none">
+
+        <!-- Score row -->
+        <div class="score-row">
+          <div class="score-ring-wrap">
+            <svg class="score-ring" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" class="ring-bg"/>
+              <circle cx="60" cy="60" r="50" class="ring-fill" id="ringFill"
+                stroke-dasharray="0 314" stroke-dashoffset="78.5"/>
+            </svg>
+            <div class="score-center">
+              <div class="score-num" id="scoreNum">--</div>
+              <div class="score-label">ATS Score</div>
+            </div>
+          </div>
+
+          <div class="score-meta">
+            <div class="score-grade" id="scoreGrade">—</div>
+            <div class="score-verdict" id="scoreVerdict">Run analysis to see your score</div>
+            <div class="score-bars" id="scoreBars"></div>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="result-tabs">
+          <button class="tab active" onclick="switchTab('overview', this)">Overview</button>
+          <button class="tab" onclick="switchTab('keywords', this)">Keywords</button>
+          <button class="tab" onclick="switchTab('sections', this)">Sections</button>
+          <button class="tab" onclick="switchTab('interview', this)">Interview Prep</button>
+        </div>
+
+        <!-- Tab Contents -->
+        <div id="tab-overview" class="tab-content active">
+          <div id="overviewContent"></div>
+        </div>
+        <div id="tab-keywords" class="tab-content">
+          <div id="keywordsContent"></div>
+        </div>
+        <div id="tab-sections" class="tab-content">
+          <div id="sectionsContent"></div>
+        </div>
+        <div id="tab-interview" class="tab-content">
+          <div id="interviewContent"></div>
+        </div>
+
+        <!-- Download report button -->
+        <button class="download-btn" onclick="downloadReport()">
+          ⬇ Download Full Report
+        </button>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <p>Built by <strong>Fayaz</strong> · VIT-AP University · Powered by Claude AI</p>
+  </footer>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
